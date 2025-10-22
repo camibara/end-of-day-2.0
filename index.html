@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business & Recruitment Log</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #F8F7F4;
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        .star-rating .star {
+            color: #D1D5DB;
+            cursor: pointer;
+            font-size: 2.0rem; /* Slightly smaller stars for a cleaner look */
+            transition: color 0.2s;
+        }
+        .star-rating .star:hover, .star-rating .star.selected {
+            color: #FBBF24;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Daily Business & Talent Momentum Log</h1>
+            <p class="text-lg text-gray-600 mt-2">Track your key metrics for growth and recruitment.</p>
+        </header>
+
+        <main>
+            <section id="entry-section" class="mb-12">
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-1 text-gray-800">New Daily Progress Log</h2>
+                    <p class="text-md text-gray-500 mb-6">Log your quantitative progress and sentiment for Business Development and Recruitment.</p>
+
+                    <form id="log-form" class="space-y-6">
+                        <div>
+                            <label for="log-date" class="block text-sm font-medium text-gray-700">Date</label>
+                            <input type="date" id="log-date" name="log-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                        </div>
+                        
+                        <div class="border-t pt-4">
+                            <h3 class="text-xl font-semibold mb-3 text-indigo-700">📈 Business Development</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label for="bd-leads-found" class="block text-sm font-medium text-gray-700">New Leads Found</label>
+                                    <input type="number" id="bd-leads-found" name="bd-leads-found" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                                </div>
+                                <div>
+                                    <label for="bd-leads-contacted" class="block text-sm font-medium text-gray-700">Leads Contacted</label>
+                                    <input type="number" id="bd-leads-contacted" name="bd-leads-contacted" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">BD Sentiment Score</label>
+                                    <div id="bd-star-rating" class="star-rating flex space-x-2">
+                                        <span class="star" data-value="1">★</span>
+                                        <span class="star" data-value="2">★</span>
+                                        <span class="star" data-value="3">★</span>
+                                        <span class="star" data-value="4">★</span>
+                                        <span class="star" data-value="5">★</span>
+                                    </div>
+                                    <input type="hidden" id="bd-sentiment-score" name="bd-sentiment-score" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h3 class="text-xl font-semibold mb-3 text-emerald-700">👥 Recruitment</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label for="rec-candidates-found" class="block text-sm font-medium text-gray-700">New Candidates Found</label>
+                                    <input type="number" id="rec-candidates-found" name="rec-candidates-found" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                                </div>
+                                <div>
+                                    <label for="rec-candidates-contacted" class="block text-sm font-medium text-gray-700">Candidates Contacted</label>
+                                    <input type="number" id="rec-candidates-contacted" name="rec-candidates-contacted" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Recruitment Sentiment Score</label>
+                                    <div id="rec-star-rating" class="star-rating flex space-x-2">
+                                        <span class="star" data-value="1">★</span>
+                                        <span class="star" data-value="2">★</span>
+                                        <span class="star" data-value="3">★</span>
+                                        <span class="star" data-value="4">★</span>
+                                        <span class="star" data-value="5">★</span>
+                                    </div>
+                                    <input type="hidden" id="rec-sentiment-score" name="rec-sentiment-score" value="0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-right pt-4 border-t">
+                            <button type="submit" class="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-6 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Save Daily Progress</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <hr class="border-gray-300 my-10"/>
+
+            <section id="history-section" class="mb-12">
+                <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Progress History</h2>
+                <div id="logs-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+                <p id="no-logs-message" class="text-center text-gray-500 py-8 hidden">No logs yet. Fill out the form above to get started!</p>
+            </section>
+            
+            <hr class="border-gray-300 my-10"/>
+
+            <section id="visualization-section">
+                <h2 class="text-3xl font-bold text-center mb-2 text-gray-800">Daily Sentiment Trend</h2>
+                <p class="text-md text-gray-500 text-center mb-8">This chart tracks the **average** of your Business Development and Recruitment sentiment over time.</p>
+                <div class="card">
+                    <div class="chart-container">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial dummy data
+            let logData = [
+                { id: 1, date: '2025-10-20', bdLeadsFound: 5, bdLeadsContacted: 3, bdSentiment: 4, recCandidatesFound: 10, recCandidatesContacted: 7, recSentiment: 3 },
+                { id: 2, date: '2025-10-21', bdLeadsFound: 8, bdLeadsContacted: 5, bdSentiment: 5, recCandidatesFound: 5, recCandidatesContacted: 5, recSentiment: 4 },
+                { id: 3, date: '2025-10-22', bdLeadsFound: 3, bdLeadsContacted: 2, bdSentiment: 3, recCandidatesFound: 15, recCandidatesContacted: 10, recSentiment: 5 },
+            ];
+
+            const form = document.getElementById('log-form');
+            const logsContainer = document.getElementById('logs-container');
+            const noLogsMessage = document.getElementById('no-logs-message');
+            const sentimentChartCanvas = document.getElementById('sentimentChart');
+            const dateInput = document.getElementById('log-date');
+            
+            const bdStarRatingContainer = document.getElementById('bd-star-rating');
+            const bdSentimentScoreInput = document.getElementById('bd-sentiment-score');
+            const recStarRatingContainer = document.getElementById('rec-star-rating');
+            const recSentimentScoreInput = document.getElementById('rec-sentiment-score');
+            
+            let sentimentChart;
+
+            // Utility to get today's date for the input field
+            const getTodayDateString = () => {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            dateInput.value = getTodayDateString();
+
+            // Star Rating Logic
+            const setupStarRating = (container, input) => {
+                container.addEventListener('click', e => {
+                    if (e.target.classList.contains('star')) {
+                        const value = parseInt(e.target.dataset.value);
+                        input.value = value;
+                        updateStars(container, value);
+                    }
+                });
+            };
+
+            const updateStars = (container, value) => {
+                const stars = container.querySelectorAll('.star');
+                stars.forEach(star => {
+                    if (parseInt(star.dataset.value) <= value) {
+                        star.classList.add('selected');
+                    } else {
+                        star.classList.remove('selected');
+                    }
+                });
+            }
+
+            setupStarRating(bdStarRatingContainer, bdSentimentScoreInput);
+            setupStarRating(recStarRatingContainer, recSentimentScoreInput);
+
+            // Render Log History Cards
+            const renderLogs = () => {
+                logsContainer.innerHTML = '';
+                if (logData.length === 0) {
+                    noLogsMessage.classList.remove('hidden');
+                    return;
+                }
+                noLogsMessage.classList.add('hidden');
+
+                const sortedLogs = [...logData].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                sortedLogs.forEach(log => {
+                    const bdSentimentStars = '★'.repeat(log.bdSentiment) + '☆'.repeat(5 - log.bdSentiment);
+                    const recSentimentStars = '★'.repeat(log.recSentiment) + '☆'.repeat(5 - log.recSentiment);
+                    
+                    const logCard = document.createElement('div');
+                    logCard.className = 'card flex flex-col justify-between';
+                    logCard.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <p class="font-bold text-lg text-gray-800">${new Date(log.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h3 class="font-semibold text-indigo-600 mb-1">📈 Business Development</h3>
+                                <p class="text-sm text-gray-600"><strong>Leads Found:</strong> ${log.bdLeadsFound} | <strong>Contacted:</strong> ${log.bdLeadsContacted}</p>
+                                <p class="text-sm text-amber-400 mt-1" title="BD Sentiment: ${log.bdSentiment}/5"><strong>Sentiment:</strong> ${bdSentimentStars}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-semibold text-emerald-600 mb-1">👥 Recruitment</h3>
+                                <p class="text-sm text-gray-600"><strong>Candidates Found:</strong> ${log.recCandidatesFound} | <strong>Contacted:</strong> ${log.recCandidatesContacted}</p>
+                                <p class="text-sm text-amber-400 mt-1" title="Recruitment Sentiment: ${log.recSentiment}/5"><strong>Sentiment:</strong> ${recSentimentStars}</p>
+                            </div>
+                        </div>
+                    `;
+                    logsContainer.appendChild(logCard);
+                });
+            };
+
+            // Render Sentiment Chart
+            const renderChart = () => {
+                const sortedLogs = [...logData].sort((a, b) => new Date(a.date) - new Date(b.date));
+                const labels = sortedLogs.map(log => new Date(log.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                
+                // Calculate average sentiment for the chart
+                const data = sortedLogs.map(log => ((log.bdSentiment + log.recSentiment) / 2).toFixed(1)); 
+
+                if (sentimentChart) {
+                    sentimentChart.destroy();
+                }
+
+                sentimentChart = new Chart(sentimentChartCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Average Daily Sentiment',
+                            data: data,
+                            borderColor: 'rgba(79, 70, 229, 1)',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            tension: 0.3,
+                            fill: true,
+                            pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(79, 70, 229, 1)',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 5,
+                                ticks: { stepSize: 0.5 } // Step size changed to reflect averages
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: function(context) { return `Date: ${context[0].label}`; },
+                                    label: function(context) { return `Avg Sentiment: ${context.raw} / 5`; }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            // Form Submission Handler
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(form);
+
+                const bdSentiment = parseInt(formData.get('bd-sentiment-score')) || 0;
+                const recSentiment = parseInt(formData.get('rec-sentiment-score')) || 0;
+
+                const newLog = {
+                    id: Date.now(),
+                    date: formData.get('log-date'),
+                    bdLeadsFound: parseInt(formData.get('bd-leads-found')) || 0,
+                    bdLeadsContacted: parseInt(formData.get('bd-leads-contacted')) || 0,
+                    bdSentiment: bdSentiment,
+                    recCandidatesFound: parseInt(formData.get('rec-candidates-found')) || 0,
+                    recCandidatesContacted: parseInt(formData.get('rec-candidates-contacted')) || 0,
+                    recSentiment: recSentiment,
+                };
+
+                // Simple validation
+                if (!newLog.date || bdSentiment === 0 || recSentiment === 0) {
+                    alert('Please fill in the Date and both Sentiment Scores.');
+                    return;
+                }
+
+                logData.push(newLog);
+                
+                // Reset form and UI
+                form.reset();
+                dateInput.value = getTodayDateString();
+                updateStars(bdStarRatingContainer, 0);
+                updateStars(recStarRatingContainer, 0);
+                
+                renderLogs();
+                renderChart();
+            });
+
+            // Initial render
+            renderLogs();
+            renderChart();
+        });
+    </script>
+</body>
+</html>
